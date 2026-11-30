@@ -464,6 +464,119 @@ def plot_diffusion(stab: Stabilogram, features: dict | None) -> go.Figure:
 # ---------------------------------------------------------------------------
 
 
+def plot_quadrant_time(data: np.ndarray) -> go.Figure:
+    """Show duration-weighted CoP time in each board quadrant.
+
+    Each interval between consecutive samples is assigned to the quadrant of
+    its first sample. This uses elapsed time rather than sample counts, so
+    small variations in acquisition rate do not bias the percentages.
+    """
+    times = data[:, 0]
+    x = data[:, 1]
+    y = data[:, 2]
+    intervals = np.maximum(np.diff(times), 0.0)
+
+    # CSV x is right-minus-left force; y is front-minus-back force.
+    # Samples on either centre axis are assigned to the positive side.
+    right = x[:-1] >= 0
+    front = y[:-1] >= 0
+    masks = [front & ~right, front & right, ~front & ~right, ~front & right]
+    labels = ["Front-left", "Front-right", "Back-left", "Back-right"]
+    seconds = np.array([intervals[mask].sum() for mask in masks], dtype=float)
+    total = float(seconds.sum())
+    percentages = seconds / total * 100 if total > 0 else np.zeros(4)
+
+    colors = ["#55A868", "#4C72B0", "#C44E52", "#DD8452"]
+    # Display the four board regions around the neutral centre. Each bar grows
+    # from the centreline toward the corresponding board edge; a small minimum
+    # keeps non-zero occupancy visible even when the percentage is very low.
+    scale = 1.0 / 60.0
+    fig = go.Figure()
+    for label, pct, seconds_in_quadrant, color, x0 in zip(
+        labels, percentages, seconds, colors, (-1, 0, -1, 0)
+    ):
+        extent = min(float(pct) * scale, 0.92)
+        if pct > 0:
+            extent = max(extent, 0.025)
+        y0 = 0 if label.startswith("Front") else -extent
+        y1 = extent if label.startswith("Front") else 0
+        fig.add_shape(
+            type="rect",
+            x0=x0 + 0.04,
+            x1=x0 + 0.96,
+            y0=y0,
+            y1=y1,
+            fillcolor=color,
+            line=dict(color="white", width=2),
+            layer="below",
+        )
+        inside = extent >= 0.16
+        fig.add_annotation(
+            x=x0 + 0.5,
+            y=(y0 + y1) / 2 if inside else (0.12 if label.startswith("Front") else -0.12),
+            text=f"{pct:.1f}%",
+            showarrow=False,
+            font=dict(color="white" if inside else "#333", size=12),
+        )
+        fig.add_trace(
+            go.Scatter(
+                x=[x0 + 0.5],
+                y=[(y1 + 0.08) if label.startswith("Front") else (y0 - 0.08)],
+                mode="markers",
+                marker=dict(size=10, color=color, opacity=0.01),
+                customdata=[[label, seconds_in_quadrant, pct]],
+                hovertemplate="%{customdata[0]}<br>%{customdata[2]:.1f}% of recording<br>%{customdata[1]:.2f} s<extra></extra>",
+                showlegend=False,
+            )
+        )
+        fig.add_annotation(
+            x=x0 + 0.5,
+            y=1.06 if label.startswith("Front") else -1.06,
+            text=label,
+            showarrow=False,
+            yanchor="middle",
+            font=dict(size=11, color="#444"),
+        )
+    fig.add_shape(
+        type="rect",
+        x0=-1,
+        x1=1,
+        y0=-1,
+        y1=1,
+        line=dict(color="#d9d9d9", width=1),
+        fillcolor="rgba(0,0,0,0)",
+        layer="above",
+    )
+    fig.add_shape(
+        type="line",
+        x0=0,
+        x1=0,
+        y0=-1,
+        y1=1,
+        line=dict(color="white", width=4),
+        layer="above",
+    )
+    fig.add_shape(
+        type="line",
+        x0=-1,
+        x1=1,
+        y0=0,
+        y1=0,
+        line=dict(color="white", width=4),
+        layer="above",
+    )
+    fig.update_layout(
+        **_base_layout(
+            title="Time Spent in Each Quadrant",
+            xaxis=dict(range=[-1, 1], showticklabels=False, showgrid=False, zeroline=False),
+            yaxis=dict(range=[-1.12, 1.12], showticklabels=False, showgrid=False, zeroline=False),
+            showlegend=False,
+            height=420,
+        )
+    )
+    return fig
+
+
 def plot_density_heatmap(stab: Stabilogram) -> go.Figure:
     ml = stab.medio_lateral.flatten()
     ap = stab.antero_posterior.flatten()
@@ -1081,10 +1194,19 @@ _HTML_TEMPLATE = """\
 
 </div>
 
-{% if fig_table %}
-<!-- ══ Row 4: Full Feature Table ══ -->
 <div class="section">
-  <h2>7 · Full Feature Summary</h2>
+  <h2>7 · Time in Each Board Quadrant</h2>
+  {{ fig_quadrants }}
+  <div class="interpretation">
+    <strong>Caption:</strong> Percentages show the share of recording time that
+    the centre of pressure was in each quadrant, split at the board centre.
+    Front/back and left/right follow the calibrated axes recorded in the CSV.
+  </div>
+</div>
+
+{% if fig_table %}
+<div class="section">
+  <h2>8 · Full Feature Summary</h2>
   {{ fig_table }}
   <div class="interpretation">
     <strong>Reference context:</strong> All values are computed from the 25 Hz
@@ -1228,6 +1350,7 @@ def generate_report(
             lambda: plot_diffusion(stab, features),
         ),
         ("fig_density", "Spatial density chart", lambda: plot_density_heatmap(stab)),
+        ("fig_quadrants", "Quadrant time chart", lambda: plot_quadrant_time(data)),
     ]
     if features:
         figure_builders.append(

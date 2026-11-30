@@ -20,7 +20,7 @@ log = logging.getLogger(__name__)
 
 _ANALYSIS_STEPS = 5  # load, CoP, stabilogram, features, save JSON
 _REPORT_BASE_STEPS = 2  # load CSV, build stabilogram
-_FIGURE_STEPS = 6
+_FIGURE_STEPS = 7
 _WRITE_HTML_STEP = 1
 
 

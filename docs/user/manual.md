@@ -168,7 +168,7 @@ Shortcuts are disabled while typing in a settings text field.
 
 Starting a recording triggers a 3-second countdown, then captures data until the set duration elapses or you press Stop. The default recording duration is **30 seconds** (configurable in the settings panel). Recordings are saved as CSV files to the selected folder.
 
-When **generate report after recording** is enabled (default on), WIIBBLE generates an interactive HTML report automatically when a recording ends and opens it in your web browser (if **Open in browser** is enabled). This usually takes a few seconds; progress is shown in the settings panel. Recordings of at least **20 seconds** include the full posturographic feature table; shorter recordings still show sway charts.
+When **generate report after recording** is enabled (default on), WIIBBLE generates an interactive HTML report automatically when a recording ends and opens it in your web browser (if **Open in browser** is enabled). This usually takes a few seconds; progress is shown in the settings panel. The report includes the percentage of recording time spent in each board quadrant. Recordings of at least **20 seconds** include the full posturographic feature table; shorter recordings still show sway charts and quadrant time.
 
 Use **View last report** in settings to reopen the most recent report during the session.
 

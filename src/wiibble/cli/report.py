@@ -68,7 +68,7 @@ app = typer.Typer(
 # ---------------------------------------------------------------------------
 # Colour palette — consistent across all charts
 # ---------------------------------------------------------------------------
-_COL_ML = "#4C72B0"  # blue  — mediolateral
+_COL_ML = "#4C72B0"  # blue — left/right
 _COL_AP = "#DD8452"  # orange — anteroposterior
 _COL_ELLIPSE = "#C44E52"  # red   — 95 % confidence ellipse
 _COL_BAND1 = "rgba(100,180,100,0.15)"  # 0–1 Hz band
@@ -120,7 +120,7 @@ def plot_sway_path(stab: Stabilogram, features: dict | None) -> go.Figure:
             line=dict(color=_COL_ML, width=0.8),
             opacity=0.6,
             name="Sway path",
-            hovertemplate="ML: %{x:.2f} cm<br>AP: %{y:.2f} cm<extra></extra>",
+            hovertemplate="Left/Right: %{x:.2f} cm<br>Front/Back: %{y:.2f} cm<extra></extra>",
         )
     )
 
@@ -179,13 +179,13 @@ def plot_sway_path(stab: Stabilogram, features: dict | None) -> go.Figure:
         **_base_layout(
             title=f"CoP Sway Path + 95% Confidence Ellipse{title_suffix}",
             xaxis=dict(
-                title="Mediolateral (cm)",
+                title="Left/Right (cm)",
                 zeroline=True,
                 zerolinecolor="#ccc",
                 gridcolor="#eee",
             ),
             yaxis=dict(
-                title="Anteroposterior (cm)",
+                title="Front/Back (cm)",
                 zeroline=True,
                 zerolinecolor="#ccc",
                 gridcolor="#eee",
@@ -199,7 +199,7 @@ def plot_sway_path(stab: Stabilogram, features: dict | None) -> go.Figure:
 
 
 # ---------------------------------------------------------------------------
-# 2. ML / AP Time Series
+# 2. Left/Right and Front/Back Time Series
 # ---------------------------------------------------------------------------
 
 
@@ -212,7 +212,7 @@ def plot_time_series(stab: Stabilogram) -> go.Figure:
         rows=2,
         cols=1,
         shared_xaxes=True,
-        subplot_titles=("Mediolateral (ML)", "Anteroposterior (AP)"),
+        subplot_titles=("Left/Right", "Front/Back"),
         vertical_spacing=0.1,
     )
 
@@ -222,8 +222,8 @@ def plot_time_series(stab: Stabilogram) -> go.Figure:
             y=ml,
             mode="lines",
             line=dict(color=_COL_ML, width=1),
-            name="ML",
-            hovertemplate="t=%{x:.2f}s  ML=%{y:.2f}cm<extra></extra>",
+            name="Left/Right",
+            hovertemplate="t=%{x:.2f}s  Left/Right=%{y:.2f}cm<extra></extra>",
         ),
         row=1,
         col=1,
@@ -235,8 +235,8 @@ def plot_time_series(stab: Stabilogram) -> go.Figure:
             y=ap,
             mode="lines",
             line=dict(color=_COL_AP, width=1),
-            name="AP",
-            hovertemplate="t=%{x:.2f}s  AP=%{y:.2f}cm<extra></extra>",
+            name="Front/Back",
+            hovertemplate="t=%{x:.2f}s  Front/Back=%{y:.2f}cm<extra></extra>",
         ),
         row=2,
         col=1,
@@ -248,7 +248,7 @@ def plot_time_series(stab: Stabilogram) -> go.Figure:
 
     fig.update_xaxes(title_text="Time (s)", row=2, col=1, gridcolor="#eee")
     fig.update_yaxes(title_text="Displacement (cm)", gridcolor="#eee")
-    fig.update_layout(**_base_layout(title="CoP Time Series — ML and AP Channels"))
+    fig.update_layout(**_base_layout(title="CoP Time Series — Left/Right and Front/Back"))
     return fig
 
 
@@ -267,7 +267,7 @@ def plot_velocity(stab: Stabilogram) -> go.Figure:
         rows=2,
         cols=1,
         shared_xaxes=True,
-        subplot_titles=("ML Velocity", "AP Velocity"),
+        subplot_titles=("Left/Right Velocity", "Front/Back Velocity"),
         vertical_spacing=0.1,
     )
 
@@ -277,7 +277,7 @@ def plot_velocity(stab: Stabilogram) -> go.Figure:
             y=ml_v,
             mode="lines",
             line=dict(color=_COL_ML, width=1),
-            name="ML velocity",
+            name="Left/Right velocity",
             hovertemplate="t=%{x:.2f}s  v=%{y:.3f}cm/s<extra></extra>",
         ),
         row=1,
@@ -290,7 +290,7 @@ def plot_velocity(stab: Stabilogram) -> go.Figure:
             y=ap_v,
             mode="lines",
             line=dict(color=_COL_AP, width=1),
-            name="AP velocity",
+            name="Front/Back velocity",
             hovertemplate="t=%{x:.2f}s  v=%{y:.3f}cm/s<extra></extra>",
         ),
         row=2,
@@ -348,7 +348,7 @@ def plot_psd(stab: Stabilogram, features: dict | None) -> go.Figure:
             fill="tozeroy",
             fillcolor="rgba(76,114,176,0.2)",
             line=dict(color=_COL_ML, width=1.5),
-            name="ML PSD",
+            name="Left/Right PSD",
             hovertemplate="f=%{x:.3f}Hz  PSD=%{y:.4f}<extra></extra>",
         )
     )
@@ -360,7 +360,7 @@ def plot_psd(stab: Stabilogram, features: dict | None) -> go.Figure:
             fill="tozeroy",
             fillcolor="rgba(221,132,82,0.2)",
             line=dict(color=_COL_AP, width=1.5),
-            name="AP PSD",
+            name="Front/Back PSD",
             hovertemplate="f=%{x:.3f}Hz  PSD=%{y:.4f}<extra></extra>",
         )
     )
@@ -368,8 +368,8 @@ def plot_psd(stab: Stabilogram, features: dict | None) -> go.Figure:
     # Annotate 95 % power frequencies if available
     if features:
         for key, color, label in [
-            ("power_frequency_95_Power_Spectrum_Density_ML", _COL_ML, "f95 ML"),
-            ("power_frequency_95_Power_Spectrum_Density_AP", _COL_AP, "f95 AP"),
+            ("power_frequency_95_Power_Spectrum_Density_ML", _COL_ML, "f95 Left/Right"),
+            ("power_frequency_95_Power_Spectrum_Density_AP", _COL_AP, "f95 Front/Back"),
         ]:
             val = features.get(key)
             if val is not None:
@@ -417,7 +417,7 @@ def plot_diffusion(stab: Stabilogram, features: dict | None) -> go.Figure:
             y=msd_ml,
             mode="lines",
             line=dict(color=_COL_ML, width=2),
-            name="MSD ML",
+            name="MSD Left/Right",
             hovertemplate="Δt=%{x:.2f}s  MSD=%{y:.4f}cm²<extra></extra>",
         )
     )
@@ -427,7 +427,7 @@ def plot_diffusion(stab: Stabilogram, features: dict | None) -> go.Figure:
             y=msd_ap,
             mode="lines",
             line=dict(color=_COL_AP, width=2),
-            name="MSD AP",
+            name="MSD Front/Back",
             hovertemplate="Δt=%{x:.2f}s  MSD=%{y:.4f}cm²<extra></extra>",
         )
     )
@@ -435,8 +435,8 @@ def plot_diffusion(stab: Stabilogram, features: dict | None) -> go.Figure:
     # Mark critical times if available
     if features:
         for key, color, label in [
-            ("critical_time_Diffusion_ML", _COL_ML, "t* ML"),
-            ("critical_time_Diffusion_AP", _COL_AP, "t* AP"),
+            ("critical_time_Diffusion_ML", _COL_ML, "t* Left/Right"),
+            ("critical_time_Diffusion_AP", _COL_AP, "t* Front/Back"),
         ]:
             val = features.get(key)
             if val is not None:
@@ -592,7 +592,7 @@ def plot_density_heatmap(stab: Stabilogram) -> go.Figure:
             showscale=True,
             colorbar=dict(title="Density"),
             contours=dict(showlabels=True, labelfont=dict(size=10, color="white")),
-            hovertemplate="ML: %{x:.2f} cm<br>AP: %{y:.2f} cm<extra></extra>",
+            hovertemplate="Left/Right: %{x:.2f} cm<br>Front/Back: %{y:.2f} cm<extra></extra>",
             name="Density",
         )
     )
@@ -616,9 +616,9 @@ def plot_density_heatmap(stab: Stabilogram) -> go.Figure:
     fig.update_layout(
         **_base_layout(
             title="CoP Spatial Density (2D Histogram Contour)",
-            xaxis=dict(title="Mediolateral (cm)", zeroline=False, gridcolor="#eee"),
+            xaxis=dict(title="Left/Right (cm)", zeroline=False, gridcolor="#eee"),
             yaxis=dict(
-                title="Anteroposterior (cm)",
+                title="Front/Back (cm)",
                 zeroline=False,
                 gridcolor="#eee",
                 scaleanchor="x",
@@ -876,7 +876,7 @@ _TABLE_SECTIONS: list = [
         "",
         ".6f",
     ),
-    ("header", "Diffusion / SDA — Mediolateral"),
+    ("header", "Diffusion / SDA — Left/Right"),
     (
         "data",
         "short_time_diffusion_Diffusion_ML",
@@ -1143,10 +1143,10 @@ _HTML_TEMPLATE = """\
   </div>
 
   <div class="section">
-    <h2>2 · ML / AP Time Series</h2>
+    <h2>2 · Left/Right and Front/Back Time Series</h2>
     {{ fig_time_series }}
     <div class="interpretation">
-      <strong>Caption:</strong> The top and bottom panels display the center of pressure (CoP) position as a function of time, split into mediolateral (ML, blue) and anteroposterior (AP, orange) components.
+      <strong>Caption:</strong> The top and bottom panels display the center of pressure (CoP) position as a function of time, split into left/right (blue) and front/back (orange) components.
     </div>
   </div>
 
@@ -1159,7 +1159,7 @@ _HTML_TEMPLATE = """\
     <h2>3 · CoP Velocity Time Series</h2>
     {{ fig_velocity }}
     <div class="interpretation">
-      <strong>Caption:</strong> These plots show the instantaneous velocity of the center of pressure (CoP) in the mediolateral (ML) and anteroposterior (AP) directions as a function of time.
+      <strong>Caption:</strong> These plots show the instantaneous velocity of the center of pressure (CoP) in the left/right and front/back directions as a function of time.
     </div>
   </div>
 
@@ -1167,7 +1167,7 @@ _HTML_TEMPLATE = """\
     <h2>4 · Power Spectral Density</h2>
     {{ fig_psd }}
     <div class="interpretation">
-      <strong>Caption:</strong> This plot depicts the power spectral density (PSD) of the center of pressure (CoP) displacement in mediolateral (ML) and anteroposterior (AP) directions. Shaded regions indicate reference frequency bands, and vertical dashed lines mark selected frequency points.
+      <strong>Caption:</strong> This plot depicts the power spectral density (PSD) of the center of pressure (CoP) displacement in left/right and front/back directions. Shaded regions indicate reference frequency bands, and vertical dashed lines mark selected frequency points.
     </div>
   </div>
 
@@ -1180,7 +1180,7 @@ _HTML_TEMPLATE = """\
     <h2>5 · Diffusion Plot (log-log MSD)</h2>
     {{ fig_diffusion }}
     <div class="interpretation">
-      <strong>Caption:</strong> Mean square displacement (MSD) is shown as a function of time interval (Δt) on log–log axes for both mediolateral (ML) and anteroposterior (AP) directions. Dashed lines indicate estimated critical time points.
+      <strong>Caption:</strong> Mean square displacement (MSD) is shown as a function of time interval (Δt) on log–log axes for both left/right and front/back directions. Dashed lines indicate estimated critical time points.
     </div>
   </div>
 

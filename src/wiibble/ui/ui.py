@@ -73,6 +73,7 @@ _stats_cache = {
     "left": -1,
     "weight": -1,
     "right": -1,
+    "flip_horizontal": False,
     "sts_sit_pct": -1,
     "sts_stand_pct": -1,
     "sts_gauge": False,
@@ -118,6 +119,7 @@ def update_stats_bar(
     weight_val = int(curr_weight)
     right_val = int(perc_right * 100)
     sts_gauge = bool(settings and settings.sts_enabled)
+    flip_horizontal = bool(settings and settings.flip_horizontal)
     sts_sit_pct = int(settings.sts_sit_threshold_pct) if sts_gauge else -1
     sts_stand_pct = int(settings.sts_stand_threshold_pct) if sts_gauge else -1
 
@@ -125,6 +127,7 @@ def update_stats_bar(
         left_val == _stats_cache["left"]
         and weight_val == _stats_cache["weight"]
         and right_val == _stats_cache["right"]
+        and flip_horizontal == _stats_cache["flip_horizontal"]
         and sts_gauge == _stats_cache["sts_gauge"]
         and sts_sit_pct == _stats_cache["sts_sit_pct"]
         and sts_stand_pct == _stats_cache["sts_stand_pct"]
@@ -134,6 +137,7 @@ def update_stats_bar(
     _stats_cache["left"] = left_val
     _stats_cache["weight"] = weight_val
     _stats_cache["right"] = right_val
+    _stats_cache["flip_horizontal"] = flip_horizontal
     _stats_cache["sts_gauge"] = sts_gauge
     _stats_cache["sts_sit_pct"] = sts_sit_pct
     _stats_cache["sts_stand_pct"] = sts_stand_pct
@@ -159,9 +163,12 @@ def update_stats_bar(
     bar_color = get_stats_bar_color(percent)
 
     if _stats_cache["weight"] > 0:
-        pl = _stats_cache["left"] / 100
-        pr = _stats_cache["right"] / 100
+        display_left = _stats_cache["right"] if flip_horizontal else _stats_cache["left"]
+        display_right = _stats_cache["left"] if flip_horizontal else _stats_cache["right"]
+        pl = display_left / 100
+        pr = display_right / 100
     else:
+        display_left = display_right = 50
         pl = pr = 0.5
     x0 = sw // 2 - pl * sw // 2
     dpg.draw_rectangle(
@@ -186,7 +193,7 @@ def update_stats_bar(
 
     t = dpg.draw_text(
         (10, y),
-        f"{left_val}%",
+        f"{display_left}%",
         color=STATS_TEXT_COLOR,
         size=font_size,
         parent="stats_dl",
@@ -202,7 +209,7 @@ def update_stats_bar(
     bind_text_font(t)
     t = dpg.draw_text(
         (sw - font_size * 3, y),
-        f"{right_val}%",
+        f"{display_right}%",
         color=STATS_TEXT_COLOR,
         size=font_size,
         parent="stats_dl",
